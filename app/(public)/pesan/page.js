@@ -17,11 +17,11 @@ async function pesan(formData) {
   if (!tglValid(masuk) || !tglValid(keluar) || masuk < hariIni() || keluar <= masuk) back('Tanggal tidak valid');
   if (!nama || !/^\S+@\S+\.\S+$/.test(email) || !telp) back('Nama, email yang valid, dan telepon wajib diisi');
   if (!['tunai', 'transfer', 'kartu'].includes(metode)) back('Pilih metode pembayaran yang tersedia');
-  const [k] = await query('SELECT * FROM kamar WHERE id=?', [kamarId]);
+  const [k] = await query('SELECT * FROM kamar WHERE id=$1', [kamarId]);
   if (!k || !(await kamarTersedia(masuk, keluar)).some((x) => x.id === kamarId)) back('Maaf, kamar sudah tidak tersedia pada tanggal itu');
   const kode = kodeBaru();
   await query(`INSERT INTO reservasi (kode,nama_tamu,email,telepon,kamar_id,check_in,check_out,jumlah_tamu,permintaan,total,metode_pembayaran)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?)`, [kode, nama, email, telp, kamarId, masuk, keluar, tamu, minta || null, k.harga * malam(masuk, keluar), metode]);
+    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`, [kode, nama, email, telp, kamarId, masuk, keluar, tamu, minta || null, k.harga * malam(masuk, keluar), metode]);
   redirect(`/cek?kode=${kode}&email=${encodeURIComponent(email)}&baru=1`);
 }
 

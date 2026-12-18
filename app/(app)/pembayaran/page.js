@@ -17,9 +17,9 @@ async function simpan(formData) {
   const jumlah = parseInt(formData.get('jumlah'), 10);
   const metode = String(formData.get('metode'));
   if (!(reservasi > 0) || !(jumlah > 0)) balik('err', 'Reservasi dan jumlah wajib diisi');
-  const [r] = await query("SELECT nama_tamu, kamar_id FROM reservasi WHERE id=? AND status<>'batal'", [reservasi]);
+  const [r] = await query("SELECT nama_tamu, kamar_id FROM reservasi WHERE id=$1 AND status<>'batal'", [reservasi]);
   if (!r) balik('err', 'Reservasi tidak valid');
-  await query('INSERT INTO pembayaran (nama_tamu,kamar_id,reservasi_id,jumlah,metode,user_id) VALUES (?,?,?,?,?,?)',
+  await query('INSERT INTO pembayaran (nama_tamu,kamar_id,reservasi_id,jumlah,metode,user_id) VALUES ($1,$2,$3,$4,$5,$6)',
     [r.nama_tamu, r.kamar_id, reservasi, jumlah, ['transfer', 'kartu'].includes(metode) ? metode : 'tunai', user.id]);
   balik('ok', 'Pembayaran tersimpan');
 }
@@ -28,7 +28,7 @@ async function hapus(formData) {
   'use server';
   const user = await requireUser();
   if (user.role !== 'admin') balik('err', 'Hanya admin yang boleh menghapus pembayaran');
-  await query('DELETE FROM pembayaran WHERE id=?', [Number(formData.get('id'))]);
+  await query('DELETE FROM pembayaran WHERE id=$1', [Number(formData.get('id'))]);
   balik('ok', 'Pembayaran dihapus');
 }
 
@@ -56,7 +56,7 @@ export default async function Pembayaran({ searchParams }) {
           <button>Simpan Pembayaran</button>
         </form>
       )}
-      <div className="stats"><div className="stat">Total Pembayaran<b>{rupiah(rows.reduce((t, p) => t + p.jumlah, 0))}</b></div></div>
+      <div className="stats"><div className="stat">Total Pembayaran<b>{rupiah(rows.reduce((t, p) => t + Number(p.jumlah), 0))}</b></div></div>
       <div className="card scroll">
         <table>
           <thead><tr><th>Tanggal</th><th>Tamu</th><th>Kamar</th><th>Metode</th><th>Jumlah</th><th>Petugas</th>{role === 'admin' && <th>Aksi</th>}</tr></thead>

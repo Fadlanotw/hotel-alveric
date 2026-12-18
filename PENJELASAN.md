@@ -1,13 +1,22 @@
-# Aplikasi Booking Hotel ALVERIC (UPRAK Security Basis Data - MD5 & Hash)
+# Aplikasi Booking Hotel ALVERIC (PostgreSQL - MD5 & Hash)
 
-Situs booking hotel berbasis web (Next.js + MySQL). Situs publik menampilkan Stay, Pengalaman, Dine, Wellness, Meeting & Events, Penawaran, Pesan, dan Ubah/Batalkan Reservasi dengan tampilan hitam-emas Alveric.
+Situs booking hotel berbasis web (Next.js + PostgreSQL). Situs publik menampilkan Stay, Pengalaman, Dine, Wellness, Meeting & Events, Penawaran, Pesan, dan Ubah/Batalkan Reservasi dengan tampilan hitam-emas Alveric.
 
-## Cara menjalankan (Laragon + Next.js)
-1. Laragon -> **Start All**
-2. HeidiSQL -> import `database.sql` (menghapus & membuat ulang tabel)
-3. Terminal di folder proyek: `npm install` (sekali saja), lalu `npm run dev`
-4. Situs tamu: `http://localhost:3000` | Login staff: `http://localhost:3000/login`
-5. Akun: `admin / admin123`, `petugas / petugas123`, `manager / manager123`
+## Menyiapkan database PostgreSQL
+1. Buat proyek PostgreSQL di Neon (paket Free tersedia tanpa kartu kredit).
+2. Salin connection string pooled dari Neon. Jalankan isi `database.sql` lewat SQL Editor Neon. Skrip ini menghapus tabel dengan nama yang sama; gunakan hanya pada database baru atau setelah backup.
+3. Buat `.env.local` di folder proyek:
+   ```
+   DATABASE_URL="connection-string-dari-Neon"
+   SESSION_SECRET="string-acak-panjang"
+   ```
+   Buat secret dengan `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`. Jangan commit `.env.local`.
+4. Jalankan `npm install`, lalu `npm run dev`.
+5. Situs tamu: `http://localhost:3000` | Login staf: `http://localhost:3000/login`
+6. Akun demo: `admin / admin123`, `petugas / petugas123`, `manager / manager123`.
+
+## Deploy ke Vercel
+Tambahkan `DATABASE_URL` (pooled connection string Neon) dan `SESSION_SECRET` sebagai Environment Variables pada proyek Vercel untuk Production, Preview, dan Development, lalu redeploy. Jangan gunakan `localhost` untuk database deployment.
 
 Foto ilustrasi kamar, restoran, spa, acara, dan hero bersumber dari Unsplash dan disimpan lokal di `public/images` agar halaman tidak bergantung pada layanan gambar eksternal.
 

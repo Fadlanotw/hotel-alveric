@@ -25,10 +25,10 @@ async function tambah(formData) {
   if (!roles.includes(role)) balik('err', 'Pilih role yang tersedia');
 
   try {
-    await query('INSERT INTO users (nama,username,password,role) VALUES (?,?,?,?)',
+    await query('INSERT INTO users (nama,username,password,role) VALUES ($1,$2,$3,$4)',
       [nama, username, md5(password), role]);
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') balik('err', 'Username sudah digunakan');
+    if (error.code === '23505') balik('err', 'Username sudah digunakan');
     throw error;
   }
 

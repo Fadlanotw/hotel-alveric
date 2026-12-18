@@ -9,7 +9,7 @@ export const metadata = { title: 'Cek Reservasi - Alveric Hotel' };
 async function batal(formData) {
   'use server';
   const kode = String(formData.get('kode')), email = String(formData.get('email'));
-  await query("UPDATE reservasi SET status='batal' WHERE kode=? AND email=? AND status IN ('menunggu','dikonfirmasi')", [kode, email]);
+  await query("UPDATE reservasi SET status='batal' WHERE kode=$1 AND email=$2 AND status IN ('menunggu','dikonfirmasi')", [kode, email]);
   redirect(`/cek?kode=${kode}&email=${encodeURIComponent(email)}&dibatalkan=1`);
 }
 
@@ -17,7 +17,7 @@ export default async function Cek({ searchParams }) {
   const { kode = '', email = '', baru, dibatalkan } = await searchParams;
   let r;
   if (kode && email) [r] = await query(`SELECT r.*, k.nomor, k.tipe FROM reservasi r JOIN kamar k ON k.id=r.kamar_id
-    WHERE r.kode=? AND r.email=?`, [kode.trim().toUpperCase(), email.trim()]);
+    WHERE r.kode=$1 AND r.email=$2`, [kode.trim().toUpperCase(), email.trim()]);
   return (
     <div className="sec-pub kecil">
       <h2>Cek Reservasi</h2>

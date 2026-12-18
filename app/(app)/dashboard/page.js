@@ -29,19 +29,21 @@ const menu = {
 
 export default async function Dashboard() {
   const { role } = await requireUser();
-  const [k] = await query(`SELECT COUNT(*) total, COALESCE(SUM(status='tersedia'),0) tersedia,
-    COALESCE(SUM(status='terisi'),0) terisi FROM kamar`);
+  const [k] = await query(`SELECT COUNT(*) total,
+    COUNT(*) FILTER (WHERE status='tersedia') tersedia,
+    COUNT(*) FILTER (WHERE status='terisi') terisi FROM kamar`);
   const [p] = await query('SELECT COALESCE(SUM(jumlah),0) total FROM pembayaran');
-  const [rv] = await query("SELECT COALESCE(SUM(status='menunggu'),0) menunggu, COALESCE(SUM(status IN ('dikonfirmasi','check_in')),0) aktif FROM reservasi");
+  const [rv] = await query(`SELECT COUNT(*) FILTER (WHERE status='menunggu') menunggu,
+    COUNT(*) FILTER (WHERE status IN ('dikonfirmasi','check_in')) aktif FROM reservasi`);
   const today = hariIni();
   const [arrivals, departures] = await Promise.all([
     query(`SELECT r.kode, r.nama_tamu, r.status, k.nomor FROM reservasi r
       JOIN kamar k ON k.id=r.kamar_id
-      WHERE r.check_in=? AND r.status IN ('menunggu','dikonfirmasi')
+      WHERE r.check_in=$1 AND r.status IN ('menunggu','dikonfirmasi')
       ORDER BY r.nama_tamu`, [today]),
     query(`SELECT r.kode, r.nama_tamu, k.nomor FROM reservasi r
       JOIN kamar k ON k.id=r.kamar_id
-      WHERE r.check_out=? AND r.status='check_in'
+      WHERE r.check_out=$1 AND r.status='check_in'
       ORDER BY r.nama_tamu`, [today])
   ]);
   const stats = [['Jumlah Kamar', k.total], ['Kamar Tersedia', k.tersedia],
@@ -61,7 +63,9 @@ export default async function Dashboard() {
       baris={last.map((r) => [r.tanggal, r.nama_tamu, r.nomor ?? '-', rupiah(r.jumlah)])} />;
   } else {
     const metode = await query('SELECT metode, COUNT(*) n, SUM(jumlah) t FROM pembayaran GROUP BY metode');
-    const tipe = await query(`SELECT tipe, COUNT(*) n, SUM(status='tersedia') a, SUM(status='terisi') b
+    const tipe = await query(`SELECT tipe, COUNT(*) n,
+      COUNT(*) FILTER (WHERE status='tersedia') a,
+      COUNT(*) FILTER (WHERE status='terisi') b
       FROM kamar GROUP BY tipe`);
     tabel = (
       <>

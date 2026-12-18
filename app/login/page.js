@@ -9,7 +9,7 @@ async function login(formData) {
   // 1. Password yang diketik diubah menjadi hash MD5
   const hash = md5(String(formData.get('password') ?? ''));
   // 2. Hash dibandingkan dengan hash di database
-  const [user] = await query('SELECT id FROM users WHERE username=? AND password=?', [username, hash]);
+  const [user] = await query('SELECT id FROM users WHERE username=$1 AND password=$2', [username, hash]);
   if (!user) redirect('/login?err=1');
   await createSession(user.id);
   redirect('/dashboard');

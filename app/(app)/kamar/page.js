@@ -22,10 +22,10 @@ async function simpan(formData) {
   const data = [nomor, tipe, harga, cekStatus(formData.get('status'))];
   if (!nomor || !tipe || !(harga > 0)) balik('err', 'Nomor, tipe, dan harga wajib diisi');
   try {
-    if (id) await query('UPDATE kamar SET nomor=?, tipe=?, harga=?, status=? WHERE id=?', [...data, id]);
-    else await query('INSERT INTO kamar (nomor,tipe,harga,status) VALUES (?,?,?,?)', data);
+    if (id) await query('UPDATE kamar SET nomor=$1, tipe=$2, harga=$3, status=$4 WHERE id=$5', [...data, id]);
+    else await query('INSERT INTO kamar (nomor,tipe,harga,status) VALUES ($1,$2,$3,$4)', data);
   } catch (x) {
-    if (x.code !== 'ER_DUP_ENTRY') throw x;
+    if (x.code !== '23505') throw x;
     balik('err', 'Nomor kamar sudah ada');
   }
   balik('ok', id ? 'Kamar diperbarui' : 'Kamar ditambahkan');
@@ -35,7 +35,7 @@ async function ubahStatus(formData) {
   'use server';
   const user = await requireUser();
   if (user.role === 'manager') balik('err', 'Anda tidak punya izin untuk aksi ini');
-  await query('UPDATE kamar SET status=? WHERE id=?', [cekStatus(formData.get('status')), Number(formData.get('id'))]);
+  await query('UPDATE kamar SET status=$1 WHERE id=$2', [cekStatus(formData.get('status')), Number(formData.get('id'))]);
   balik('ok', 'Status kamar diperbarui');
 }
 
@@ -43,7 +43,7 @@ async function hapus(formData) {
   'use server';
   const user = await requireUser();
   if (user.role !== 'admin') balik('err', 'Anda tidak punya izin untuk aksi ini');
-  await query('DELETE FROM kamar WHERE id=?', [Number(formData.get('id'))]);
+  await query('DELETE FROM kamar WHERE id=$1', [Number(formData.get('id'))]);
   balik('ok', 'Kamar dihapus');
 }
 

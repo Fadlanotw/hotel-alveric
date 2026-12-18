@@ -26,16 +26,16 @@ async function ubah(formData) {
   if (!Number.isInteger(id) || id < 1) balik('err', 'Reservasi tidak valid');
   if (a === 'hapus') {
     if (user.role !== 'admin') balik('err', 'Hanya admin yang boleh menghapus reservasi');
-    await query('DELETE FROM reservasi WHERE id=?', [id]);
+    await query('DELETE FROM reservasi WHERE id=$1', [id]);
     balik('ok', 'Reservasi dihapus');
   }
   if (user.role !== 'petugas') balik('err', 'Hanya petugas yang boleh memproses reservasi');
   if (!Object.prototype.hasOwnProperty.call(status, a)) balik('err', 'Aksi tidak dikenal');
-  const [r] = await query('SELECT kamar_id FROM reservasi WHERE id=?', [id]);
+  const [r] = await query('SELECT kamar_id FROM reservasi WHERE id=$1', [id]);
   if (!r) balik('err', 'Reservasi tidak ditemukan');
-  await query('UPDATE reservasi SET status=? WHERE id=?', [status[a], id]);
-  if (a === 'checkin') await query("UPDATE kamar SET status='terisi' WHERE id=?", [r.kamar_id]);
-  if (a === 'checkout') await query("UPDATE kamar SET status='tersedia' WHERE id=?", [r.kamar_id]);
+  await query('UPDATE reservasi SET status=$1 WHERE id=$2', [status[a], id]);
+  if (a === 'checkin') await query("UPDATE kamar SET status='terisi' WHERE id=$1", [r.kamar_id]);
+  if (a === 'checkout') await query("UPDATE kamar SET status='tersedia' WHERE id=$1", [r.kamar_id]);
   balik('ok', 'Status reservasi diperbarui');
 }
 
